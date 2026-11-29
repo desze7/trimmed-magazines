@@ -1,43 +1,43 @@
+using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
-using SPTarkov.Server.Core.Models.Logging;
+using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Spt.Mod;
-using SPTarkov.Server.Core.Models.Utils;
-using SPTarkov.Server.Core.Services;
+using SPTarkov.Server.Core.Models.Spt.Tables;
 
 namespace TrimmedMagazines;
 
-public record ModMetadata : AbstractModMetadata
+public record ModMetadata : IModMetadata
 {
-    public override string ModGuid { get; init; } = "com.desze.trimmedmags";
-    public override string Name { get; init; } = "Trimmed Magazines";
-    public override string Author { get; init; } = "desze";
-    public override List<string>? Contributors { get; init; }
-    public override SemanticVersioning.Version Version { get; init; } = new("1.0.0");
-    public override SemanticVersioning.Range SptVersion { get; init; } = new("~4.0");
-    public override List<string>? Incompatibilities { get; init; }
-    public override Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; }
-    public override string? Url { get; init; }
-    public override bool? IsBundleMod { get; init; }
-    public override string License { get; init; } = "CC BY-NC 3.0";
+    public string ModGuid { get; init; } = "com.desze.trimmedmags";
+    public string Name { get; init; } = "Trimmed Magazines";
+    public string Author { get; init; } = "desze";
+    public List<string>? Contributors { get; init; }
+    public SemanticVersioning.Version Version { get; init; } = new("1.0.1");
+    public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1.0");
+    public bool HasPrepatcher { get; init; } = false;
+    public List<string>? Incompatibilities { get; init; }
+    public Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; }
+    public string? Url { get; init; }
+    public string License { get; init; } = "CC BY-NC 3.0";
 }
 
-[Injectable(TypePriority = OnLoadOrder.PostSptModLoader + 1)]
+[Injectable(TypePriority = OnLoadOrder.PostLoad)]
 public class TrimmedMagazines(
     ISptLogger<TrimmedMagazines> logger,
-    DatabaseService databaseService) : IOnLoad
+    TemplateTable templateTable) : IOnLoad
 {
     private const string ModName = "Trimmed Magazines";
     private const int TargetHeight = 2;
     private const int MinMagCapacity = 10;
     private const int MaxMagCapacity = 50;
 
-    public Task OnLoad()
+    public Task OnLoadAsync(CancellationToken cancellationToken)
     {
         var itemsChanged = 0;
 
-        foreach (var item in databaseService.GetItems().Values)
+        foreach (var item in templateTable.Items.Values)
         {
             if (TryTrimMagazine(item))
             {
@@ -47,7 +47,7 @@ public class TrimmedMagazines(
 
         logger.LogWithColor(
             $"{ModName} successfully loaded!",
-            LogTextColor.Cyan);
+            Spectre.Console.Color.Aqua);
 
         return Task.CompletedTask;
     }
