@@ -6,21 +6,23 @@ using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Spt.Mod;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 
-namespace TrimmedMagazines;
+// hi! :3
+
+namespace desze.TrimmedMagazines;
 
 public record ModMetadata : IModMetadata
 {
     public string ModGuid { get; init; } = "com.desze.trimmedmags";
-    public string Name { get; init; } = "Trimmed Magazines";
+    public string Name { get; init; } = "desze ⁺ ₊ ˚.⋆ Trimmed Magazines";
     public string Author { get; init; } = "desze";
     public List<string>? Contributors { get; init; }
-    public SemanticVersioning.Version Version { get; init; } = new("1.0.1");
-    public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1.0");
+    public SemanticVersioning.Version Version { get; init; } = new("2.0.0");
+    public SemanticVersioning.Range SptVersion { get; init; } = new("~5.0.0");
     public bool HasPrepatcher { get; init; } = false;
     public List<string>? Incompatibilities { get; init; }
     public Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; }
     public string? Url { get; init; }
-    public string License { get; init; } = "CC BY-NC 3.0";
+    public string License { get; init; } = "CC BY-NC 4.0";
 }
 
 [Injectable(TypePriority = OnLoadOrder.PostLoad)]
@@ -28,7 +30,6 @@ public class TrimmedMagazines(
     ISptLogger<TrimmedMagazines> logger,
     TemplateTable templateTable) : IOnLoad
 {
-    private const string ModName = "Trimmed Magazines";
     private const int TargetHeight = 2;
     private const int MinMagCapacity = 10;
     private const int MaxMagCapacity = 50;
@@ -45,9 +46,16 @@ public class TrimmedMagazines(
             }
         }
 
-        logger.LogWithColor(
-            $"{ModName} successfully loaded!",
-            Spectre.Console.Color.Aqua);
+        if (itemsChanged > 0)
+        {
+            logger.LogWithColor(
+                $"⁺ ₊ ˚.⋆ Successfully trimmed {itemsChanged} magazines! ヾ(｡>﹏<｡)ﾉﾞ",
+                Spectre.Console.Color.DarkSlateGray1);
+        }
+        else
+        {
+            logger.Info($"⁺ ₊ ˚.⋆ Trimmed Magazines loaded. No magazines needed trimming.");
+        }
 
         return Task.CompletedTask;
     }
@@ -76,12 +84,12 @@ public class TrimmedMagazines(
             return false;
         }
 
-        var heightDelta = properties.Height!.Value - TargetHeight;
+        var heightDelta = properties.Height - TargetHeight;
         properties.Height = TargetHeight;
 
         if (properties.ExtraSizeDown is > 0)
         {
-            properties.ExtraSizeDown = Math.Max(0, properties.ExtraSizeDown.Value - heightDelta);
+            properties.ExtraSizeDown = Math.Max(0, properties.ExtraSizeDown - heightDelta);
         }
 
         return true;
